@@ -30,7 +30,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
     {
       name: 'Algarve',
       country: 'Portugal',
-      image: 'https://images.unsplash.com/photo-1542314831-c6a4d142104d?w=600&q=80',
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80',
       badge: '🏖️ Falaises Dorées',
       tag: 'Soleil & Mer'
     }

@@ -1,4 +1,4 @@
-package com.smartstay.premium.test;
+package com.smartstay.premium;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
