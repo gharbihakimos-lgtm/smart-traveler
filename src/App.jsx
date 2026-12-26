@@ -413,13 +413,13 @@ function App() {
 
   const steps = [
     null,
-    <Step1 key="s1" data={data} updateData={updateData} />,
-    <Step2 key="s2" data={data} updateData={updateData} />,
-    <Step3 key="s3" data={data} setData={setData} updateData={updateData} />,
-    <Step4 key="s4" data={data} updateData={updateData} />,
-    <Step5 key="s5" data={data} updateData={updateData} />,
-    <Step6 key="s6" data={data} updateData={updateData} />,
-    <Step7 key="s7" data={data} updateData={updateData} />
+    <Step1 key="s1" data={data} updateData={updateData} lang={lang} />,
+    <Step2 key="s2" data={data} updateData={updateData} lang={lang} />,
+    <Step3 key="s3" data={data} setData={setData} updateData={updateData} lang={lang} />,
+    <Step4 key="s4" data={data} updateData={updateData} lang={lang} />,
+    <Step5 key="s5" data={data} updateData={updateData} lang={lang} />,
+    <Step6 key="s6" data={data} updateData={updateData} lang={lang} />,
+    <Step7 key="s7" data={data} updateData={updateData} lang={lang} />
   ];
 
   return (

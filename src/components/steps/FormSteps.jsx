@@ -7,8 +7,9 @@ import {
   COUNTRIES, REGIONS_BY_COUNTRY, WORLD_DESTINATIONS,
   THEMES, CONTINENTS, getSeasonalSuggestions
 } from '../../data/destinations';
+import { t } from '../../i18n';
 
-export const Step1 = ({ data, updateData }) => {
+export const Step1 = ({ data, updateData, lang = 'fr' }) => {
   const [worldTheme, setWorldTheme] = useState('all');
   const [worldSearch, setWorldSearch] = useState('');
   const [countryContinent, setCountryContinent] = useState('Tous');
@@ -44,12 +45,12 @@ export const Step1 = ({ data, updateData }) => {
 
   return (
     <div className="fade-in">
-      <h2><MapPin size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Votre Itinéraire</h2>
-      <p style={{ marginBottom: '1.5rem' }}>D'où partez-vous et où voulez-vous aller ?</p>
+      <h2><MapPin size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s1Title', lang)}</h2>
+      <p style={{ marginBottom: '1.5rem' }}>{t('s1Subtitle', lang)}</p>
 
       {/* 1. Departure Selection */}
       <div className="form-group" style={{ marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid var(--border)' }}>
-        <label className="form-label">1. Lieu de départ (pour calcul du trajet & estimation transport)</label>
+        <label className="form-label">{t('s1DepartureLabel', lang)}</label>
         <div className="radio-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))' }}>
           {['Rennes', 'Nantes', 'Paris', 'Lyon', '📍 Ma position', 'Autre'].map(city => (
             <div
@@ -70,7 +71,7 @@ export const Step1 = ({ data, updateData }) => {
                 }
               }}
             >
-              {city}
+              {city === '📍 Ma position' ? t('s1MyLocation', lang) : city === 'Autre' ? t('s1Other', lang) : city}
             </div>
           ))}
         </div>
@@ -80,7 +81,7 @@ export const Step1 = ({ data, updateData }) => {
             <input
               type="text"
               className="form-input"
-              placeholder="Entrez votre ville de départ (ex: Marseille, Bordeaux, Bruxelles...)"
+              placeholder={t('s1DeparturePlaceholder', lang)}
               value={data.departureCustom || ''}
               onChange={(e) => {
                 updateData('departureCustom', e.target.value);
@@ -93,19 +94,19 @@ export const Step1 = ({ data, updateData }) => {
 
       {/* 2. Destination Selection */}
       <div className="form-group">
-        <label className="form-label">2. Destination souhaitée</label>
+        <label className="form-label">{t('s1DestLabel', lang)}</label>
         <div className="radio-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', marginBottom: '1.5rem' }}>
           <div className={`radio-card ${data.destinationType === 'world' ? 'selected' : ''}`} onClick={() => updateData('destinationType', 'world')}>
-            🌍 Le Monde Entier
+            {t('s1DestWorld', lang)}
           </div>
           <div className={`radio-card ${data.destinationType === 'around_me' ? 'selected' : ''}`} onClick={() => updateData('destinationType', 'around_me')}>
-            📍 Autour de moi
+            {t('s1DestAround', lang)}
           </div>
           <div className={`radio-card ${data.destinationType === 'country' ? 'selected' : ''}`} onClick={() => updateData('destinationType', 'country')}>
-            🗺️ Un Pays (195)
+            {t('s1DestCountry', lang)}
           </div>
           <div className={`radio-card ${data.destinationType === 'region' ? 'selected' : ''}`} onClick={() => updateData('destinationType', 'region')}>
-            🏞️ Une Région
+            {t('s1DestRegion', lang)}
           </div>
         </div>
 
@@ -125,7 +126,7 @@ export const Step1 = ({ data, updateData }) => {
               gap: '0.5rem'
             }}>
               <div style={{ fontSize: '0.88rem' }}>
-                <strong style={{ color: 'var(--primary)' }}>☀️ Recommandation pour la saison ({seasonal.season}) :</strong>{' '}
+                <strong style={{ color: 'var(--primary)' }}>☀️ {t('s1Seasonal', lang)} ({seasonal.season}) :</strong>{' '}
                 <span>{seasonal.suggestions.join(' • ')}</span>
               </div>
             </div>
@@ -158,7 +159,7 @@ export const Step1 = ({ data, updateData }) => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Rechercher une destination ou pays (ex: Bali, Maldives, Islande, Japon...)"
+                placeholder={t('s1WorldSearch', lang)}
                 value={worldSearch}
                 onChange={(e) => setWorldSearch(e.target.value)}
                 style={{ fontSize: '0.9rem' }}
@@ -213,7 +214,7 @@ export const Step1 = ({ data, updateData }) => {
 
             {data.worldDestination && (
               <div style={{ marginTop: '0.9rem', fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, textAlign: 'center' }}>
-                ✓ Destination sélectionnée : <strong>{data.worldDestination}</strong>
+                ✓ {t('s1SelectedDest', lang)} <strong>{data.worldDestination}</strong>
               </div>
             )}
           </div>
@@ -235,11 +236,11 @@ export const Step1 = ({ data, updateData }) => {
                   toast.error('Géolocalisation non supportée.');
                 }
               }}>
-                <MapPin size={18} /> Me localiser automatiquement
+                <MapPin size={18} /> {t('s1LocateBtn', lang)}
               </button>
             </div>
             <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>Rayon de recherche max</span>
+              <span>{t('s1MaxRadius', lang)}</span>
               <span style={{ color: 'var(--primary)', fontWeight: 'bold' }}>{data.distanceMax} km</span>
             </label>
             <input
@@ -273,7 +274,7 @@ export const Step1 = ({ data, updateData }) => {
                     color: countryContinent === cont ? 'white' : 'var(--text-main)'
                   }}
                 >
-                  {cont}
+                  {cont === 'Tous' ? t('s1AllContinents', lang) : cont}
                 </button>
               ))}
             </div>
@@ -282,7 +283,7 @@ export const Step1 = ({ data, updateData }) => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Filtrer parmi les 195 pays (ex: Japon, Italie, Norvège, Brésil...)"
+                placeholder={t('s1CountrySearch', lang)}
                 value={countrySearch}
                 onChange={(e) => setCountrySearch(e.target.value)}
                 style={{ fontSize: '0.9rem' }}
@@ -318,7 +319,7 @@ export const Step1 = ({ data, updateData }) => {
                     <span style={{ fontSize: '0.9rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--primary)' : 'var(--text-main)' }}>
                       {c.flag} {c.name}
                     </span>
-                    {c.popular && <span style={{ fontSize: '0.65rem', background: 'rgba(20, 184, 166, 0.1)', color: 'var(--primary)', padding: '0.15rem 0.35rem', borderRadius: '6px', fontWeight: 700 }}>Top</span>}
+                    {c.popular && <span style={{ fontSize: '0.65rem', background: 'rgba(20, 184, 166, 0.1)', color: 'var(--primary)', padding: '0.15rem 0.35rem', borderRadius: '6px', fontWeight: 700 }}>{t('s1TopBadge', lang)}</span>}
                   </div>
                 );
               })}
@@ -326,7 +327,7 @@ export const Step1 = ({ data, updateData }) => {
 
             {data.destinationCountry && (
               <div style={{ marginTop: '0.85rem', fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, textAlign: 'center' }}>
-                ✓ Pays sélectionné : <strong>{data.destinationCountry}</strong>
+                ✓ {t('s1SelectedCountry', lang)} <strong>{data.destinationCountry}</strong>
               </div>
             )}
           </div>
@@ -338,7 +339,7 @@ export const Step1 = ({ data, updateData }) => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--text-muted)' }}>
-                  1. Pays de la région
+                  {t('s1RegionCountryLabel', lang)}
                 </label>
                 <select
                   className="form-input"
@@ -357,12 +358,12 @@ export const Step1 = ({ data, updateData }) => {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--text-muted)' }}>
-                  2. Filtrer les régions
+                  {t('s1RegionFilterLabel', lang)}
                 </label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Ex: Bretagne, Toscane, Algarve..."
+                  placeholder={t('s1RegionSearch', lang)}
                   value={regionSearch}
                   onChange={(e) => setRegionSearch(e.target.value)}
                   style={{ fontSize: '0.9rem' }}
@@ -414,7 +415,7 @@ export const Step1 = ({ data, updateData }) => {
 
             {data.destinationRegion && (
               <div style={{ marginTop: '0.85rem', fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, textAlign: 'center' }}>
-                ✓ Région sélectionnée : <strong>{data.destinationRegion} ({regionCountry})</strong>
+                ✓ {t('s1SelectedRegion', lang)} <strong>{data.destinationRegion} ({regionCountry})</strong>
               </div>
             )}
           </div>
@@ -424,27 +425,27 @@ export const Step1 = ({ data, updateData }) => {
   );
 };
 
-export const Step2 = ({ data, updateData }) => (
+export const Step2 = ({ data, updateData, lang = 'fr' }) => (
   <div className="fade-in">
-    <h2><Calendar size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Vos dates</h2>
-    <p style={{ marginBottom: '2rem' }}>Quand souhaitez-vous partir ?</p>
+    <h2><Calendar size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s2Title', lang)}</h2>
+    <p style={{ marginBottom: '2rem' }}>{t('s2Subtitle', lang)}</p>
 
     <div className="form-group">
-      <label className="form-label">Date de début</label>
+      <label className="form-label">{t('s2Start', lang)}</label>
       <input type="date" className="form-input" value={data.dateStart} onChange={e => updateData('dateStart', e.target.value)} />
     </div>
     <div className="form-group">
-      <label className="form-label">Date de fin</label>
+      <label className="form-label">{t('s2End', lang)}</label>
       <input type="date" className="form-input" value={data.dateEnd} onChange={e => updateData('dateEnd', e.target.value)} />
     </div>
     <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
       <input type="checkbox" id="flex" checked={data.flexible} onChange={e => updateData('flexible', e.target.checked)} style={{ width: '20px', height: '20px' }} />
-      <label htmlFor="flex" style={{ fontWeight: 500, cursor: 'pointer' }}>Dates flexibles (+/- 3 jours) - <i>Recommandé pour payer moins cher</i></label>
+      <label htmlFor="flex" style={{ fontWeight: 500, cursor: 'pointer' }}>{t('s2Flexible', lang)}</label>
     </div>
   </div>
 );
 
-export const Step3 = ({ data, setData, updateData }) => {
+export const Step3 = ({ data, setData, updateData, lang = 'fr' }) => {
   const handleChildrenChange = (newVal) => {
     setData(prev => ({
       ...prev,
@@ -455,11 +456,11 @@ export const Step3 = ({ data, setData, updateData }) => {
 
   return (
     <div className="fade-in">
-      <h2><Users size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Voyageurs</h2>
-      <p style={{ marginBottom: '2rem' }}>Qui participe à l'aventure ?</p>
+      <h2><Users size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s3Title', lang)}</h2>
+      <p style={{ marginBottom: '2rem' }}>{t('s3Subtitle', lang)}</p>
 
       <div className="form-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="form-label" style={{ marginBottom: 0 }}>Adultes</span>
+        <span className="form-label" style={{ marginBottom: 0 }}>{t('s3Adults', lang)}</span>
         <div className="counter">
           <button className="counter-btn" onClick={() => updateData('adults', Math.max(1, data.adults - 1))}>-</button>
           <span className="counter-value">{data.adults}</span>
@@ -467,7 +468,7 @@ export const Step3 = ({ data, setData, updateData }) => {
         </div>
       </div>
       <div className="form-group" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="form-label" style={{ marginBottom: 0 }}>Enfants</span>
+        <span className="form-label" style={{ marginBottom: 0 }}>{t('s3Children', lang)}</span>
         <div className="counter">
           <button className="counter-btn" onClick={() => handleChildrenChange(Math.max(0, data.children - 1))}>-</button>
           <span className="counter-value">{data.children}</span>
@@ -476,23 +477,23 @@ export const Step3 = ({ data, setData, updateData }) => {
       </div>
       {data.children > 0 && (
         <div className="form-group" style={{ marginTop: '2rem', background: 'var(--border)', padding: '1rem', borderRadius: '12px' }}>
-          <label className="form-label">Âge du plus jeune enfant</label>
+          <label className="form-label">{t('s3ChildAge', lang)}</label>
           <input type="number" className="form-input" value={data.childAge} onChange={e => updateData('childAge', parseInt(e.target.value, 10))} min="0" max="17" />
         </div>
       )}
 
       <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1.5rem', background: 'var(--card-bg)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
         <input type="checkbox" id="sameRoom" checked={data.sameRoom} onChange={e => updateData('sameRoom', e.target.checked)} style={{ width: '20px', height: '20px' }} />
-        <label htmlFor="sameRoom" style={{ fontWeight: 500, cursor: 'pointer' }}>Tous dans la même chambre (décocher pour séparer parents/enfants)</label>
+        <label htmlFor="sameRoom" style={{ fontWeight: 500, cursor: 'pointer' }}>{t('s3SameRoom', lang)}</label>
       </div>
     </div>
   );
 };
 
-export const Step4 = ({ data, updateData }) => (
+export const Step4 = ({ data, updateData, lang = 'fr' }) => (
   <div className="fade-in">
-    <h2><Wallet size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Budget Total</h2>
-    <p style={{ marginBottom: '2rem' }}>Transport, logement et taxes inclus. Nous cherchons le meilleur rapport qualité/prix.</p>
+    <h2><Wallet size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s4Title', lang)}</h2>
+    <p style={{ marginBottom: '2rem' }}>{t('s4Subtitle', lang)}</p>
 
     <div className="radio-grid">
       {[500, 1000, 1500, 2000, 3000].map(val => (
@@ -504,7 +505,7 @@ export const Step4 = ({ data, updateData }) => (
             updateData('budgetOpen', false);
           }}
         >
-          {val} € max
+          {val} {t('s4Max', lang)}
         </div>
       ))}
       <div
@@ -516,20 +517,20 @@ export const Step4 = ({ data, updateData }) => (
         }}
       >
         +3000 €
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Budget ouvert</div>
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{t('s4OpenLabel', lang)}</div>
       </div>
     </div>
 
     {!data.budgetOpen && (
       <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2rem', background: 'var(--border)', padding: '1rem', borderRadius: '12px' }}>
         <input type="checkbox" id="budgetFlex" checked={data.budgetFlexible} onChange={e => updateData('budgetFlexible', e.target.checked)} style={{ width: '20px', height: '20px' }} />
-        <label htmlFor="budgetFlex" style={{ fontWeight: 500, cursor: 'pointer' }}>Légèrement flexible (+10%) si le logement est vraiment exceptionnel</label>
+        <label htmlFor="budgetFlex" style={{ fontWeight: 500, cursor: 'pointer' }}>{t('s4Flexible', lang)}</label>
       </div>
     )}
   </div>
 );
 
-export const Step5 = ({ data, updateData }) => {
+export const Step5 = ({ data, updateData, lang = 'fr' }) => {
   const toggleType = (type) => {
     if (data.stayType.includes(type)) {
       updateData('stayType', data.stayType.filter(t => t !== type));
@@ -539,15 +540,15 @@ export const Step5 = ({ data, updateData }) => {
   };
   return (
     <div className="fade-in">
-      <h2><Home size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Type de séjour</h2>
-      <p style={{ marginBottom: '2rem' }}>Plusieurs choix possibles.</p>
+      <h2><Home size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s5Title', lang)}</h2>
+      <p style={{ marginBottom: '2rem' }}>{t('s5Subtitle', lang)}</p>
 
       <div className="radio-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
         {[
-          { id: 'hotel', label: 'Hôtel' },
-          { id: 'camping', label: 'Camping premium' },
-          { id: 'village', label: 'Village vacances' },
-          { id: 'appart', label: 'Appartement' }
+          { id: 'hotel', label: t('s5Hotel', lang) },
+          { id: 'camping', label: t('s5Camping', lang) },
+          { id: 'village', label: t('s5Village', lang) },
+          { id: 'appart', label: t('s5Appart', lang) }
         ].map(type => (
           <div
             key={type.id}
@@ -562,32 +563,32 @@ export const Step5 = ({ data, updateData }) => {
   );
 };
 
-export const Step6 = ({ data, updateData }) => {
+export const Step6 = ({ data, updateData, lang = 'fr' }) => {
   const [showMore, setShowMore] = useState(false);
   const setRating = (key, val) => {
     updateData('priorities', { ...data.priorities, [key]: val });
   };
   const mainCriteria = [
-    { id: 'pool', label: 'Piscine' },
-    { id: 'beach', label: 'Proximité Plage' },
-    { id: 'clean', label: 'Propreté' },
-    { id: 'kids', label: 'Animation Enfant' },
-    { id: 'quiet', label: 'Calme' },
-    { id: 'luxury', label: 'Luxe / Standing' }
+    { id: 'pool', label: t('pPool', lang) },
+    { id: 'beach', label: t('pBeach', lang) },
+    { id: 'clean', label: t('pClean', lang) },
+    { id: 'kids', label: t('pKids', lang) },
+    { id: 'quiet', label: t('pQuiet', lang) },
+    { id: 'luxury', label: t('pLuxury', lang) }
   ];
   const moreCriteria = [
-    { id: 'spa', label: 'Spa & Bien-être' },
-    { id: 'food', label: 'Gastronomie' },
-    { id: 'nature', label: 'Proximité Nature' },
-    { id: 'sport', label: 'Infrastructures Sportives' }
+    { id: 'spa', label: t('pSpa', lang) },
+    { id: 'food', label: t('pFood', lang) },
+    { id: 'nature', label: t('pNature', lang) },
+    { id: 'sport', label: t('pSport', lang) }
   ];
 
   const displayCriteria = showMore ? [...mainCriteria, ...moreCriteria] : mainCriteria;
 
   return (
     <div className="fade-in">
-      <h2><Heart size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Vos priorités</h2>
-      <p style={{ marginBottom: '1rem' }}>Qu'est-ce qui est le plus important pour vous ? (1 à 5)</p>
+      <h2><Heart size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s6Title', lang)}</h2>
+      <p style={{ marginBottom: '1rem' }}>{t('s6Subtitle', lang)}</p>
 
       <div style={{ background: 'var(--card-bg)', padding: '1rem 1.5rem', borderRadius: '16px', border: '1px solid var(--border)', marginBottom: '1rem' }}>
         {displayCriteria.map(c => (
@@ -610,14 +611,14 @@ export const Step6 = ({ data, updateData }) => {
 
       <div style={{ textAlign: 'center' }}>
         <button className="btn-secondary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }} onClick={() => setShowMore(!showMore)}>
-          {showMore ? 'Afficher moins' : 'Afficher plus de critères'}
+          {showMore ? t('s6Less', lang) : t('s6More', lang)}
         </button>
       </div>
     </div>
   );
 };
 
-export const Step7 = ({ data, updateData }) => {
+export const Step7 = ({ data, updateData, lang = 'fr' }) => {
   const [showMore, setShowMore] = useState(false);
   const toggleConstraint = (c) => {
     if (data.constraints.includes(c)) {
@@ -638,8 +639,8 @@ export const Step7 = ({ data, updateData }) => {
 
   return (
     <div className="fade-in">
-      <h2><CheckCircle size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> Contraintes</h2>
-      <p style={{ marginBottom: '2rem' }}>Cochez ce qui est non négociable.</p>
+      <h2><CheckCircle size={24} style={{ verticalAlign: 'middle', marginRight: '8px', color: 'var(--primary)' }} /> {t('s7Title', lang)}</h2>
+      <p style={{ marginBottom: '2rem' }}>{t('s7Subtitle', lang)}</p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
         {displayOptions.map(opt => (
@@ -657,7 +658,7 @@ export const Step7 = ({ data, updateData }) => {
 
       <div style={{ textAlign: 'center' }}>
         <button className="btn-secondary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }} onClick={() => setShowMore(!showMore)}>
-          {showMore ? 'Afficher moins' : 'Afficher plus de contraintes'}
+          {showMore ? t('s7Less', lang) : t('s7More', lang)}
         </button>
       </div>
     </div>
