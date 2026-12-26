@@ -8,6 +8,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { toast } from 'sonner';
 import { calculateEcoScore } from '../utils/eco';
 import { getWeatherSummary } from '../utils/weather';
+import { tExtra } from '../utils/i18nExtra';
 
 const ReviewsModal = lazy(() => import('./ReviewsModal'));
 const BookingModal = lazy(() => import('./BookingModal'));
@@ -128,7 +129,7 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
         </div>
         
         <div className="score-badge" style={{top: '1.5rem', right: '1.5rem', fontSize: index === 0 ? '1.25rem' : '1rem', background: 'rgba(0,0,0,0.5)', borderColor: 'rgba(255,255,255,0.2)', zIndex: 5}}>
-          Score: <span style={{color: 'var(--success)'}}>{res.score}/100</span>
+          {tExtra('cardScore', lang)} <span style={{color: 'var(--success)'}}>{res.score}/100</span>
         </div>
       </div>
       
@@ -156,8 +157,8 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             <CloudSun size={16} style={{ color: '#0ea5e9' }} />
             <span>
               {weather?.minNext3 != null && weather?.maxNext3 != null
-                ? `Météo 3j : ${weather.minNext3}°C / ${weather.maxNext3}°C`
-                : 'Saison idéale : Mai - Octobre'}
+                ? `${tExtra('cardWeather3d', lang)} : ${weather.minNext3}°C / ${weather.maxNext3}°C`
+                : tExtra('cardBestSeason', lang)}
             </span>
           </div>
         </div>
@@ -175,14 +176,14 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
         
         <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem'}}>
           <div>
-            <h4 style={{color: 'var(--success)', marginBottom:'0.5rem'}}>À partir de</h4>
+            <h4 style={{color: 'var(--success)', marginBottom:'0.5rem'}}>{tExtra('cardFrom', lang)}</h4>
             <div style={{fontSize: '2rem', fontWeight: 'bold', color: 'var(--text-main)'}}>
-              {formatPrice(res.basePricePerNight)} <span style={{fontSize: '1rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>/ nuit</span>
+              {formatPrice(res.basePricePerNight)} <span style={{fontSize: '1rem', color: 'var(--text-muted)', fontWeight: 'normal'}}>{tExtra('cardPerNight', lang)}</span>
             </div>
 
             {/* Per Person Cost Splitter */}
             <div style={{ marginTop: '0.3rem', fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <Users size={14} /> soit ~{formatPrice(Math.round(res.basePricePerNight / 2))} / pers. / nuit
+              <Users size={14} /> ~{formatPrice(Math.round(res.basePricePerNight / 2))} / {tExtra('cardPerPerson', lang)}
             </div>
 
             {res.distanceKm && (
@@ -196,13 +197,13 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             )}
           </div>
           <div>
-            <h4 style={{color: 'var(--primary)', marginBottom:'0.5rem'}}>Points forts</h4>
+            <h4 style={{color: 'var(--primary)', marginBottom:'0.5rem'}}>{tExtra('cardPros', lang)}</h4>
             <ul className="pro-con-list" style={{marginTop:0}}>
               {res.pros && res.pros.map((p, i) => <li key={i}><span style={{color:'var(--success)'}}>✓</span> {p}</li>)}
             </ul>
           </div>
           <div>
-            <h4 style={{color: 'var(--warning)', marginBottom:'0.5rem'}}>À prendre en compte</h4>
+            <h4 style={{color: 'var(--warning)', marginBottom:'0.5rem'}}>{tExtra('cardCons', lang)}</h4>
             <ul className="pro-con-list" style={{marginTop:0}}>
               {res.cons && res.cons.map((c, i) => <li key={i}><span style={{color:'var(--warning)'}}>!</span> {c}</li>)}
             </ul>
@@ -224,7 +225,7 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.95rem', color: showTips ? 'var(--primary)' : 'var(--text-main)' }}>
                 <Lightbulb size={18} style={{ color: '#f59e0b' }} />
-                5 Conseils pour cette destination
+                {tExtra('cardTips', lang)}
               </span>
               {showTips ? <ChevronUp size={18} style={{ color: 'var(--primary)' }} /> : <ChevronDown size={18} style={{ color: 'var(--text-muted)' }} />}
             </button>
@@ -259,7 +260,7 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.85rem', fontSize: '0.9rem' }}
             onClick={() => setShowReviews(true)}
           >
-            <MessageSquare size={18} /> Avis & Notes
+            <MessageSquare size={18} /> {tExtra('cardReviews', lang)}
           </button>
 
           <button
@@ -267,7 +268,7 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.85rem', fontSize: '0.9rem' }}
             onClick={() => setShowItinerary(true)}
           >
-            <Compass size={18} style={{ color: 'var(--primary)' }} /> Itinéraire IA (3 Jours)
+            <Compass size={18} style={{ color: 'var(--primary)' }} /> {tExtra('cardItinerary', lang)}
           </button>
           
           <button
@@ -275,7 +276,7 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.85rem', fontSize: '0.9rem' }}
             onClick={() => setShowBooking(true)}
           >
-            <CalendarCheck size={18} /> Réserver / Chambres
+            <CalendarCheck size={18} /> {tExtra('cardBook', lang)}
           </button>
         </div>
         

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Search, SlidersHorizontal, Star, Check } from 'lucide-react';
+import { tExtra, tConstraint } from '../utils/i18nExtra';
 
-export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) {
+export default function FilterBar({ filters, setFilters, maxPriceLimit = 300, lang = 'fr' }) {
   const handleMinRatingChange = (score) => {
     setFilters(prev => ({ ...prev, minRating: prev.minRating === score ? 0 : score }));
   };
@@ -20,14 +21,14 @@ export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) 
     <div className="card fade-in" style={{ padding: '1.25rem', marginBottom: '2rem', borderRadius: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', fontWeight: 600, color: 'var(--primary)' }}>
         <SlidersHorizontal size={20} />
-        <span>Filtres de recherche instantanés</span>
+        <span>{tExtra('filtersTitle', lang)}</span>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
         {/* Text Search */}
         <div>
           <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-muted)' }}>
-            Rechercher un lieu ou hôtel
+            {tExtra('searchPlaceLabel', lang)}
           </label>
           <div style={{ position: 'relative' }}>
             <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -35,7 +36,7 @@ export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) 
               type="text"
               className="form-input"
               style={{ paddingLeft: '2.4rem', paddingRight: '1rem', fontSize: '0.95rem' }}
-              placeholder="Ex: Espagne, Paris, Soleil..."
+              placeholder={tExtra('searchPlacePlaceholder', lang)}
               value={filters.searchQuery}
               onChange={e => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
             />
@@ -45,7 +46,7 @@ export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) 
         {/* Max Price Slider */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem' }}>
-            <span style={{ color: 'var(--text-muted)' }}>Prix max / nuit</span>
+            <span style={{ color: 'var(--text-muted)' }}>{tExtra('maxPriceNight', lang)}</span>
             <span style={{ color: 'var(--primary)' }}>{filters.maxPrice} €</span>
           </div>
           <input
@@ -62,11 +63,11 @@ export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) 
         {/* Min Score Filter */}
         <div>
           <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-muted)' }}>
-            Note minimale
+            {tExtra('minRating', lang)}
           </label>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             {[
-              { label: 'Tous', val: 0 },
+              { label: tExtra('allLabel', lang), val: 0 },
               { label: '8+', val: 8 },
               { label: '9+', val: 9 }
             ].map(item => (
@@ -94,12 +95,12 @@ export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) 
 
       {/* Quick Amenities Filter Chips */}
       <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginRight: '0.5rem' }}>Équipements :</span>
+        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginRight: '0.5rem' }}>{tExtra('amenitiesLabel', lang)}</span>
         {[
-          { id: 'parking', label: '🅿️ Parking' },
-          { id: 'breakfast', label: '☕ Petit déjeuner' },
-          { id: 'Climatisation obligatoire', label: '❄️ Climatisation' },
-          { id: 'Animaux acceptés', label: '🐾 Animaux' }
+          { id: 'parking', label: `🅿️ ${tConstraint('Parking', lang)}` },
+          { id: 'breakfast', label: `☕ ${tConstraint('Petit déjeuner', lang)}` },
+          { id: 'Climatisation obligatoire', label: `❄️ ${tConstraint('Climatisation obligatoire', lang)}` },
+          { id: 'Animaux acceptés', label: `🐾 ${tConstraint('Animaux acceptés', lang)}` }
         ].map(chip => {
           const isSelected = filters.amenities.includes(chip.id);
           return (

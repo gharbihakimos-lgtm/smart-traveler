@@ -319,12 +319,12 @@ function App() {
 
         {/* Real-time Filter Bar */}
         <div style={{ marginTop: '1.5rem', width: '100%' }}>
-          <FilterBar filters={filters} setFilters={setFilters} />
+          <FilterBar filters={filters} setFilters={setFilters} lang={lang} />
         </div>
 
         {/* Live Search Engines (Google Hotels, Booking, Airbnb, Kayak...) */}
         <Suspense fallback={null}>
-          <LiveSearchBlock userData={data} />
+          <LiveSearchBlock userData={data} lang={lang} />
         </Suspense>
 
         {/* Interactive Map */}

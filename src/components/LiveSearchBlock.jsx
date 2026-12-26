@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ExternalLink, Search, Globe } from 'lucide-react';
 import { getAllSearchLinks } from '../utils/liveSearch';
+import { tExtra } from '../utils/i18nExtra';
 
-export default function LiveSearchBlock({ userData }) {
+export default function LiveSearchBlock({ userData, lang = 'fr' }) {
   // Determine effective destination name
   const getDestinationLabel = () => {
     if (userData.destinationType === 'country') {
@@ -50,13 +51,13 @@ export default function LiveSearchBlock({ userData }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--primary)', fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.3rem' }}>
-            <Globe size={16} /> Moteurs de Recherche Mondiaux en Direct
+            <Globe size={16} /> {tExtra('liveEyebrow', lang)}
           </div>
           <h2 style={{ fontSize: '1.4rem', margin: 0, color: 'var(--text-main)' }}>
-            Comparez en 1 clic pour <span style={{ color: 'var(--primary)' }}>{destination}</span>
+            {tExtra('liveTitle', lang)} <span style={{ color: 'var(--primary)' }}>{destination}</span>
           </h2>
           <p style={{ margin: '0.3rem 0 0 0', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            Dates ({userData.dateStart || 'Août'} → {userData.dateEnd || 'Août'}), {userData.adults || 2} adulte(s){userData.children > 0 ? `, ${userData.children} enfant(s)` : ''} et budget sont <strong>déjà pré-remplis</strong> !
+            {userData.dateStart || ''} → {userData.dateEnd || ''} · {userData.adults || 2} {userData.children > 0 ? `+ ${userData.children}` : ''} — <strong>{tExtra('livePreFilled', lang)}</strong>
           </p>
         </div>
       </div>
@@ -69,7 +70,7 @@ export default function LiveSearchBlock({ userData }) {
             type="text"
             className="form-input"
             style={{ paddingLeft: '2.3rem', paddingRight: '0.75rem', fontSize: '0.88rem', padding: '0.55rem 0.75rem 0.55rem 2.3rem' }}
-            placeholder={`Changer de ville (ex: ${destination})...`}
+            placeholder={`${tExtra('liveChangeCity', lang)} (${destination})...`}
             value={customQuery}
             onChange={(e) => setCustomQuery(e.target.value)}
           />
@@ -81,7 +82,7 @@ export default function LiveSearchBlock({ userData }) {
             style={{ padding: '0.5rem 0.85rem', fontSize: '0.85rem' }}
             onClick={() => setCustomQuery('')}
           >
-            Réinitialiser
+            {tExtra('liveReset', lang)}
           </button>
         )}
       </div>
@@ -128,7 +129,7 @@ export default function LiveSearchBlock({ userData }) {
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em'
               }}>
-                ⭐ Top Choix
+                ⭐ {tExtra('liveTopChoice', lang)}
               </span>
             )}
 
@@ -153,7 +154,7 @@ export default function LiveSearchBlock({ userData }) {
               fontWeight: 700,
               fontSize: '0.85rem'
             }}>
-              <span>Voir les offres en direct</span>
+              <span>{tExtra('liveSeeDeals', lang)}</span>
               <ExternalLink size={15} />
             </div>
           </a>

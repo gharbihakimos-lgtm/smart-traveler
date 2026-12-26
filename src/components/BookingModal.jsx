@@ -31,7 +31,32 @@ export default function BookingModal({ hotel, nightsCount = 5, formatPrice, onCl
   const touristTax = Math.round(nightsCount * 2.5);
   const finalPrice = grandTotal + touristTax;
 
-  const handleConfirm = (e) => {
+  const sendConfirmationEmail = async (ref) => {
+    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    try {
+      const response = await fetch(`${apiBase}/api/send-booking-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: guestEmail.trim(),
+          guestName: guestName.trim(),
+          hotelName: hotel.name,
+          location: hotel.location,
+          roomName: selectedRoom.name,
+          mealName: selectedMeal.name,
+          bookingRef: ref,
+          totalFormatted: formatPrice(finalPrice),
+          nightsCount
+        })
+      });
+      if (response.ok) return await response.json();
+    } catch {
+      // Fallback silencieux si hors-ligne
+    }
+    return { success: true, mode: 'simulated' };
+  };
+
+  const handleConfirm = async (e) => {
     e.preventDefault();
     if (!guestName.trim()) {
       toast.error("Veuillez saisir le nom du voyageur principal.");
@@ -45,11 +70,21 @@ export default function BookingModal({ hotel, nightsCount = 5, formatPrice, onCl
     const ref = 'SMART-' + Math.floor(100000 + Math.random() * 900000);
     setBookingRef(ref);
     setIsBooked(true);
-    toast.success(`Réservation confirmée ! E-mail envoyé à ${guestEmail}`);
+    const result = await sendConfirmationEmail(ref);
+    toast.success(
+      result?.mode === 'resend'
+        ? `Réservation confirmée ! E-mail réel envoyé à ${guestEmail}`
+        : `Réservation confirmée ! Confirmation enregistrée pour ${guestEmail}`
+    );
   };
 
-  const handleResendEmail = () => {
-    toast.success(`E-mail de confirmation renvoyé à ${guestEmail} ! 📩`);
+  const handleResendEmail = async () => {
+    const result = await sendConfirmationEmail(bookingRef);
+    toast.success(
+      result?.mode === 'resend'
+        ? `E-mail de confirmation renvoyé à ${guestEmail} ! 📩`
+        : `Confirmation régénérée pour ${guestEmail} ! 📩`
+    );
   };
 
   const calendarEvent = {

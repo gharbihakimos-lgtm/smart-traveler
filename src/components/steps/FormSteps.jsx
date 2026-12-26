@@ -8,6 +8,7 @@ import {
   THEMES, CONTINENTS, getSeasonalSuggestions
 } from '../../data/destinations';
 import { t } from '../../i18n';
+import { tConstraint } from '../../utils/i18nExtra';
 
 export const Step1 = ({ data, updateData, lang = 'fr' }) => {
   const [worldTheme, setWorldTheme] = useState('all');
@@ -651,7 +652,7 @@ export const Step7 = ({ data, updateData, lang = 'fr' }) => {
               onChange={() => toggleConstraint(opt)}
               style={{ width: '20px', height: '20px' }}
             />
-            <span style={{ fontWeight: 500 }}>{opt}</span>
+            <span style={{ fontWeight: 500 }}>{tConstraint(opt, lang)}</span>
           </label>
         ))}
       </div>
