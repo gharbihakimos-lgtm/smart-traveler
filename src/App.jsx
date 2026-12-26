@@ -179,6 +179,8 @@ function App() {
 
   useEffect(() => {
     localStorage.setItem('smartstay-lang', lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
 
   const formatPrice = (priceInEur) => {
@@ -311,8 +313,8 @@ function App() {
           onClick={() => { setResults(null); setStep(-1); }}
         >
           <Compass size={20} style={{color: 'var(--primary)'}} />
-          <strong style={{color: 'var(--primary)', fontSize: '1rem'}}>SmartStay Premium</strong>
-          <span style={{color: 'var(--text-muted)', fontSize: '0.85rem'}}>— Retour à l'accueil</span>
+          <strong style={{color: 'var(--primary)', fontSize: '1rem'}}>{t('appTitle', lang)}</strong>
+          <span style={{color: 'var(--text-muted)', fontSize: '0.85rem'}}>— {t('resultsHome', lang)}</span>
         </div>
 
         {/* Real-time Filter Bar */}
@@ -361,14 +363,14 @@ function App() {
 
         <div style={{marginTop: '2rem', textAlign: 'center'}}>
           <h1 style={{color: 'var(--primary)', marginBottom: '0.5rem'}}>
-            Voici votre Top {topResults.length} à {getEffectiveDestinationName(data)}
+            {t('resultsTitle', lang)} {topResults.length} {t('resultsAt', lang)} {getEffectiveDestinationName(data)}
           </h1>
-          <p>Hébergements sélectionnés sur-mesure selon vos critères et votre budget.</p>
+          <p>{t('resultsSubtitle', lang)}</p>
           
           <div style={{display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1rem', flexWrap: 'wrap'}}>
-            <button className={`btn-secondary ${sortBy === 'score' ? 'active' : ''}`} onClick={() => setSortBy('score')} style={sortBy === 'score' ? {background: 'var(--primary)', color: 'white'} : {}}>🌟 Meilleur Score</button>
-            <button className={`btn-secondary ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')} style={sortBy === 'price' ? {background: 'var(--primary)', color: 'white'} : {}}>💰 Prix le plus bas</button>
-            <button className={`btn-secondary ${sortBy === 'distance' ? 'active' : ''}`} onClick={() => setSortBy('distance')} style={sortBy === 'distance' ? {background: 'var(--primary)', color: 'white'} : {}}>📍 Le plus proche</button>
+            <button className={`btn-secondary ${sortBy === 'score' ? 'active' : ''}`} onClick={() => setSortBy('score')} style={sortBy === 'score' ? {background: 'var(--primary)', color: 'white'} : {}}>{t('sortBest', lang)}</button>
+            <button className={`btn-secondary ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')} style={sortBy === 'price' ? {background: 'var(--primary)', color: 'white'} : {}}>{t('sortPrice', lang)}</button>
+            <button className={`btn-secondary ${sortBy === 'distance' ? 'active' : ''}`} onClick={() => setSortBy('distance')} style={sortBy === 'distance' ? {background: 'var(--primary)', color: 'white'} : {}}>{t('sortDistance', lang)}</button>
           </div>
         </div>
         
@@ -387,10 +389,10 @@ function App() {
 
         <div style={{display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem', marginTop: '1rem', marginBottom: '3rem'}} className="no-print">
           <button className="btn-secondary" style={{padding: '0.75rem 1.5rem'}} onClick={() => {setResults(null); setStep(1);}}>
-            Nouvelle recherche
+            {t('newSearchBtn', lang)}
           </button>
           <button className="btn-secondary" style={{padding: '0.75rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem'}} onClick={() => window.print()}>
-            <Download size={18} /> PDF
+            <Download size={18} /> {t('pdfBtn', lang)}
           </button>
           <button className="btn" style={{padding: '0.75rem 1.5rem'}} onClick={() => {
             if (navigator.share) {
@@ -400,7 +402,7 @@ function App() {
               toast.error('Partage non supporté');
             }
           }}>
-            <Share2 size={18} /> Partager
+            <Share2 size={18} /> {t('shareBtn', lang)}
           </button>
         </div>
       </div>
@@ -504,13 +506,13 @@ function App() {
       {showLogin && (
         <div style={{position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000}}>
           <div className="card fade-in" style={{width: '400px', textAlign: 'center'}}>
-            <h2 style={{marginBottom: '1rem'}}>Connexion</h2>
-            <p style={{marginBottom: '2rem'}}>Connectez-vous pour débloquer les favoris.</p>
+            <h2 style={{marginBottom: '1rem'}}>{t('loginTitle', lang)}</h2>
+            <p style={{marginBottom: '2rem'}}>{t('loginDesc', lang)}</p>
             <button className="btn" style={{width: '100%', marginBottom: '1rem'}} onClick={handleLogin}>
-              Se connecter avec Google
+              {t('loginBtn', lang)}
             </button>
             <button className="btn-secondary" style={{width: '100%'}} onClick={() => setShowLogin(false)}>
-              Fermer
+              {t('close', lang)}
             </button>
           </div>
         </div>
@@ -529,8 +531,8 @@ function App() {
       {step >= 0 && (
         <div className="progress-container">
           <div className="step-indicator" style={{display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem'}}>
-            <span>SmartStay Premium</span>
-            <span>Étape {step} / {TOTAL_STEPS}</span>
+            <span>{t('appTitle', lang)}</span>
+            <span>{t('stepLabel', lang)} {step} / {TOTAL_STEPS}</span>
           </div>
           <div className="progress-bar-bg">
             <div className="progress-bar-fill" style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}></div>
@@ -539,20 +541,20 @@ function App() {
       )}
 
       {step === -1 ? (
-        <Intro setStep={setStep} setData={setData} recentSearches={recentSearches} />
+        <Intro setStep={setStep} setData={setData} recentSearches={recentSearches} lang={lang} />
       ) : (
         <div className="card">
-          {step === 0 && <StepChat setStep={setStep} setData={setData} />}
+          {step === 0 && <StepChat setStep={setStep} setData={setData} lang={lang} />}
           {step > 0 && steps[step]}
           
           {step > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
               <button className="btn-secondary btn" onClick={prevStep} style={{padding: '0.75rem 1.25rem'}}>
-                <ArrowLeft size={18} /> Retour
+                <ArrowLeft size={18} /> {t('backBtn', lang)}
               </button>
               
               <button className="btn" onClick={nextStep} style={{padding: '0.75rem 1.5rem'}}>
-                {step === TOTAL_STEPS ? 'Trouver mon séjour' : 'Suivant'} {step !== TOTAL_STEPS && <ArrowRight size={18} />}
+                {step === TOTAL_STEPS ? t('searchBtn', lang) : t('nextBtn', lang)} {step !== TOTAL_STEPS && <ArrowRight size={18} />}
               </button>
             </div>
           )}
@@ -565,9 +567,9 @@ function App() {
         display: 'flex', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap'
       }}>
         <span>© {new Date().getFullYear()} SmartStay Premium</span>
-        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('mentions')}>Mentions Légales</span>
-        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('cgu')}>CGU</span>
-        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('privacy')}>Confidentialité</span>
+        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('mentions')}>{t('footerMentions', lang)}</span>
+        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('cgu')}>{t('footerCgu', lang)}</span>
+        <span style={{cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setLegalType('privacy')}>{t('footerPrivacy', lang)}</span>
       </footer>
 
       <Suspense fallback={null}>

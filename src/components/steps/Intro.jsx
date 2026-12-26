@@ -3,8 +3,9 @@ import {
   ArrowRight, MessageSquare, Sparkles, Globe,
   ShieldCheck, SlidersHorizontal, Flame
 } from 'lucide-react';
+import { t } from '../../i18n';
 
-export const Intro = ({ setStep, setData, recentSearches = [] }) => {
+export const Intro = ({ setStep, setData, recentSearches = [], lang = 'fr' }) => {
   const quickDestinations = [
     {
       name: 'Santorin',
@@ -88,7 +89,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
           boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
         }}>
           <Sparkles size={16} style={{ color: '#fbbf24' }} />
-          <span>Le Comparateur Voyage Nouvelle Génération</span>
+          <span>{t('heroBadge', lang)}</span>
         </div>
 
         {/* Hero Title */}
@@ -100,13 +101,13 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
           color: '#ffffff',
           textShadow: '0 3px 12px rgba(0, 0, 0, 0.4)'
         }}>
-          Trouvez le séjour idéal.<br />
+          {t('heroTitle1', lang)}<br />
           <span style={{
             background: 'linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent'
           }}>
-            Sur-mesure, au meilleur prix.
+            {t('heroTitle2', lang)}
           </span>
         </h1>
 
@@ -120,7 +121,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
           fontWeight: 400,
           textShadow: '0 2px 6px rgba(0,0,0,0.3)'
         }}>
-          Comparez <strong>195 pays</strong> et <strong>28M+ d'hébergements</strong> en quelques clics grâce à nos filtres intelligents et notre IA de recommandation.
+          {t('heroSubtitle', lang)}
         </p>
 
         {/* Action Buttons Group */}
@@ -152,7 +153,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
               transition: 'transform 0.2s ease, box-shadow 0.2s ease'
             }}
           >
-            <span>Lancer la recherche</span>
+            <span>{t('heroCtaSearch', lang)}</span>
             <ArrowRight size={20} />
           </button>
 
@@ -175,7 +176,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
             }}
           >
             <MessageSquare size={18} style={{ color: '#38bdf8' }} />
-            <span>Assistant IA (Chat)</span>
+            <span>{t('heroCtaChat', lang)}</span>
           </button>
         </div>
 
@@ -191,19 +192,19 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
         }}>
           <div>
             <strong style={{ fontSize: '1.6rem', display: 'block', fontWeight: 800, color: '#38bdf8' }}>195</strong>
-            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>Pays couverts</span>
+            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>{t('statCountries', lang)}</span>
           </div>
           <div>
             <strong style={{ fontSize: '1.6rem', display: 'block', fontWeight: 800, color: '#2dd4bf' }}>8+</strong>
-            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>Moteurs en direct</span>
+            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>{t('statEngines', lang)}</span>
           </div>
           <div>
             <strong style={{ fontSize: '1.6rem', display: 'block', fontWeight: 800, color: '#fbbf24' }}>100%</strong>
-            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>Gratuit & Sans Frais</span>
+            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>{t('statFree', lang)}</span>
           </div>
           <div>
             <strong style={{ fontSize: '1.6rem', display: 'block', fontWeight: 800, color: '#f43f5e' }}>4.9 / 5</strong>
-            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>Satisfaction voyageur</span>
+            <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.75)' }}>{t('statRating', lang)}</span>
           </div>
         </div>
       </div>
@@ -212,7 +213,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
       {recentSearches.length > 0 && (
         <div className="fade-in" style={{ marginTop: '2rem', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '20px', padding: '1.25rem 1.5rem' }}>
           <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.75rem' }}>
-            Recherches récentes
+            {t('recentSearches', lang)}
           </div>
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
             {recentSearches.map(item => (
@@ -226,7 +227,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
                   setStep(1);
                 }}
               >
-                {item.label} · {item.data?.budgetOpen ? '+3000€ (ouvert)' : `${item.budget}€`}
+                {item.label} · {item.data?.budgetOpen ? `+3000€ (${t('openBudget', lang)})` : `${item.budget}€`}
               </button>
             ))}
           </div>
@@ -258,10 +259,10 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
             <Globe size={24} />
           </div>
           <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
-            Comparaison Mondiale
+            {t('pillar1Title', lang)}
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-            Google Hotels, Booking.com, Airbnb, Kayak et Expedia interrogés avec vos critères exacts.
+            {t('pillar1Desc', lang)}
           </p>
         </div>
 
@@ -283,10 +284,10 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
             <SlidersHorizontal size={24} />
           </div>
           <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
-            Filtrage Intelligent
+            {t('pillar2Title', lang)}
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-            Prix par personne, formule repas, éco-score carbone, météo idéale et itinéraire IA jour par jour.
+            {t('pillar2Desc', lang)}
           </p>
         </div>
 
@@ -308,10 +309,10 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
             <ShieldCheck size={24} />
           </div>
           <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
-            Réservation Sécurisée
+            {t('pillar3Title', lang)}
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-            Confirmation instantanée par e-mail, export d'agenda Google/iCal et alertes baisse de prix.
+            {t('pillar3Desc', lang)}
           </p>
         </div>
       </div>
@@ -321,10 +322,10 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <Flame size={16} /> Inspirations du moment
+              <Flame size={16} /> {t('inspoEyebrow', lang)}
             </span>
             <h2 style={{ fontSize: '1.6rem', margin: '0.2rem 0 0 0', color: 'var(--text-main)' }}>
-              Destinations Coup de Cœur
+              {t('inspoTitle', lang)}
             </h2>
           </div>
           <button
@@ -341,7 +342,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
               gap: '0.3rem'
             }}
           >
-            Explorer tout le catalogue <ArrowRight size={16} />
+            {t('inspoExplore', lang)} <ArrowRight size={16} />
           </button>
         </div>
 

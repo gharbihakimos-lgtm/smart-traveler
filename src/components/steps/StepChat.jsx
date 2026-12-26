@@ -1,14 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, Send } from 'lucide-react';
 import { analyzeTravelRequest } from '../../utils/nlp';
+import { t } from '../../i18n';
 
-export const StepChat = ({ setStep, setData }) => {
+export const StepChat = ({ setStep, setData, lang = 'fr' }) => {
   const [chatMessages, setChatMessages] = useState([
-    { role: 'assistant', content: "Bonjour ! 👋 Je suis votre assistant voyage. Dites-moi en une phrase où vous voulez aller, avec qui (adultes/enfants) et votre budget !" }
+    { role: 'assistant', content: t('chatGreeting', lang) }
   ]);
   const [userInput, setUserInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    setChatMessages(prev => prev.length === 1 && prev[0].role === 'assistant'
+      ? [{ role: 'assistant', content: t('chatGreeting', lang) }]
+      : prev);
+  }, [lang]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -103,8 +110,8 @@ export const StepChat = ({ setStep, setData }) => {
           <Bot size={24} />
         </div>
         <div>
-          <h2 style={{margin: 0, fontSize: '1.25rem'}}>Assistant IA</h2>
-          <p style={{margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem'}}>Je comprends le langage naturel</p>
+          <h2 style={{margin: 0, fontSize: '1.25rem'}}>{t('chatTitle', lang)}</h2>
+          <p style={{margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem'}}>{t('chatSubtitle', lang)}</p>
         </div>
       </div>
 
@@ -137,7 +144,7 @@ export const StepChat = ({ setStep, setData }) => {
           <input 
             type="text" 
             className="form-input"
-            placeholder="Ex: On veut partir en Espagne pour 1000€..."
+            placeholder={t('chatPlaceholder', lang)}
             value={userInput}
             onChange={e => setUserInput(e.target.value)}
             onKeyDown={handleKeyPress}
@@ -157,7 +164,7 @@ export const StepChat = ({ setStep, setData }) => {
         </div>
         <div style={{textAlign: 'center', marginTop: '1rem'}}>
           <button type="button" className="btn-secondary" onClick={() => setStep(1)} style={{fontSize: '0.9rem'}}>
-            Passer au formulaire classique →
+            {t('chatClassicForm', lang)}
           </button>
         </div>
       </div>
