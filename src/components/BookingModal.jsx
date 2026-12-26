@@ -22,7 +22,6 @@ export default function BookingModal({ hotel, nightsCount = 5, formatPrice, onCl
   const [guestEmail, setGuestEmail] = useState('');
   const [isBooked, setIsBooked] = useState(false);
   const [bookingRef, setBookingRef] = useState('');
-  const [emailSent, setEmailSent] = useState(false);
 
   // Calculations
   const roomNightPrice = Math.round(hotel.basePricePerNight * selectedRoom.priceMultiplier);
@@ -46,13 +45,11 @@ export default function BookingModal({ hotel, nightsCount = 5, formatPrice, onCl
     const ref = 'SMART-' + Math.floor(100000 + Math.random() * 900000);
     setBookingRef(ref);
     setIsBooked(true);
-    setEmailSent(true);
     toast.success(`Réservation confirmée ! E-mail envoyé à ${guestEmail}`);
   };
 
   const handleResendEmail = () => {
     toast.success(`E-mail de confirmation renvoyé à ${guestEmail} ! 📩`);
-    setEmailSent(true);
   };
 
   const calendarEvent = {

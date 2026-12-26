@@ -142,7 +142,6 @@ export function generateHotelsForDestination(userData, existingMockHotels) {
   };
 
   const userBaseBudget = Math.round((userData.budget || 1000) / 6); // prix par nuit moyen
-  const stayTypes = userData.stayType || ['hotel', 'appart', 'village'];
 
   const templates = [
     {

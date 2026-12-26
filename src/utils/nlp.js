@@ -1,9 +1,6 @@
-export const analyzeTravelRequest = (text, history) => {
+export const analyzeTravelRequest = (text) => {
   const data = {};
   let textLower = text.toLowerCase();
-  
-  // Combine history to analyze context
-  const fullContext = history.map(h => h.content).join(' ') + ' ' + textLower;
 
   // 1. Destination
   if (textLower.match(/espagne|madrid|barcelone|andalousie|ténérife/)) {

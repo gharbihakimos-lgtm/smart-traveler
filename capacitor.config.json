@@ -1,0 +1,8 @@
+{
+  "appId": "com.smartstay.premium",
+  "appName": "SmartStay Premium",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

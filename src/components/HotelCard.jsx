@@ -1,13 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  MapPin, ShieldCheck, Heart, CloudSun, ArrowLeft, ArrowRight, 
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import {
+  MapPin, ShieldCheck, Heart, CloudSun, ArrowLeft, ArrowRight,
   MessageSquare, CalendarCheck, Leaf, Bell, Compass, Users, Lightbulb, ChevronDown, ChevronUp
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { toast } from 'sonner';
-import ReviewsModal from './ReviewsModal';
-import BookingModal from './BookingModal';
-import ItineraryModal from './ItineraryModal';
 import { calculateEcoScore } from '../utils/eco';
+import { getWeatherSummary } from '../utils/weather';
+
+const ReviewsModal = lazy(() => import('./ReviewsModal'));
+const BookingModal = lazy(() => import('./BookingModal'));
+const ItineraryModal = lazy(() => import('./ItineraryModal'));
 
 export default function HotelCard({ res, index, isFavorite, toggleFavorite, formatPrice, t, lang }) {
   const [galleryIdx, setGalleryIdx] = useState(0);
@@ -22,28 +26,49 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
   const eco = calculateEcoScore(res.distanceKm);
 
   useEffect(() => {
+    let cancelled = false;
     if (res.lat && res.lng) {
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${res.lat}&longitude=${res.lng}&current_weather=true`)
-        .then(r => r.json())
-        .then(data => {
-          if (data && data.current_weather) {
-            setWeather(data.current_weather.temperature);
-          }
+      getWeatherSummary(res.lat, res.lng)
+        .then(summary => {
+          if (!cancelled && summary) setWeather(summary);
         })
-        .catch(console.error);
+        .catch(() => {});
     }
+    return () => { cancelled = true; };
   }, [res.lat, res.lng]);
 
-  const togglePriceAlert = () => {
-    setIsPriceAlertOn(prev => {
-      const nextState = !prev;
-      if (nextState) {
-        toast.success(`Alerte baisse de prix activée pour ${res.name} ! 🔔`);
-      } else {
-        toast.info(`Alerte prix désactivée.`);
+  const togglePriceAlert = async () => {
+    const alertId = 8000 + (String(res.id).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 900);
+    const nextState = !isPriceAlertOn;
+    setIsPriceAlertOn(nextState);
+
+    if (nextState) {
+      if (Capacitor.isNativePlatform()) {
+        try {
+          let perm = await LocalNotifications.checkPermissions();
+          if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
+          if (perm.display === 'granted') {
+            await LocalNotifications.cancel({ notifications: [{ id: alertId }] });
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: alertId,
+                title: `Suivi prix : ${res.name}`,
+                body: `Pensez à revérifier les tarifs autour de ${formatPrice(res.basePricePerNight)}/nuit.`,
+                schedule: { at: new Date(Date.now() + 24 * 60 * 60 * 1000) }
+              }]
+            });
+          }
+        } catch (err) {
+          console.error('Erreur notification alerte prix:', err);
+        }
       }
-      return nextState;
-    });
+      toast.success(`Alerte baisse de prix activée pour ${res.name} ! 🔔`);
+    } else {
+      if (Capacitor.isNativePlatform()) {
+        LocalNotifications.cancel({ notifications: [{ id: alertId }] }).catch(() => {});
+      }
+      toast.info('Alerte prix désactivée.');
+    }
   };
 
   const nextImage = (e) => { e.stopPropagation(); setGalleryIdx((galleryIdx + 1) % images.length); };
@@ -93,7 +118,11 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
           )}
           <h1 style={{color: 'white', fontSize: index === 0 ? '2rem' : '1.5rem', margin: '0', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap'}}>
             {res.name}
-            {weather !== null && <span style={{fontSize: '0.9rem', background: 'rgba(0,0,0,0.5)', padding: '0.2rem 0.5rem', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '0.3rem'}}><CloudSun size={16}/> {weather}°C</span>}
+            {weather?.temp != null && (
+              <span style={{fontSize: '0.9rem', background: 'rgba(0,0,0,0.5)', padding: '0.2rem 0.5rem', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '0.3rem'}}>
+                <CloudSun size={16}/> {weather.temp}°C{weather.label ? ` · ${weather.label}` : ''}
+              </span>
+            )}
           </h1>
           <p style={{color: 'rgba(255,255,255,0.9)', fontSize: '1.05rem', marginTop: '0.2rem'}}><MapPin size={18} style={{verticalAlign:'text-bottom'}}/> {res.location}</p>
         </div>
@@ -118,14 +147,18 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
             <span>Éco-Score <strong style={{ color: eco.badgeColor }}>{eco.scoreGrade}</strong> ({eco.co2Kg} kg CO2e)</span>
           </div>
 
-          {/* Weather Seasonality Widget */}
+          {/* Weather Seasonality / Live 3-day Widget */}
           <div style={{
             background: 'rgba(14, 165, 233, 0.1)', border: '1px solid rgba(14, 165, 233, 0.3)',
             padding: '0.4rem 0.85rem', borderRadius: '12px', fontSize: '0.85rem', fontWeight: 600,
             display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-main)'
           }}>
             <CloudSun size={16} style={{ color: '#0ea5e9' }} />
-            <span>Saison idéale : Mai - Octobre</span>
+            <span>
+              {weather?.minNext3 != null && weather?.maxNext3 != null
+                ? `Météo 3j : ${weather.minNext3}°C / ${weather.maxNext3}°C`
+                : 'Saison idéale : Mai - Octobre'}
+            </span>
           </div>
         </div>
 
@@ -284,10 +317,12 @@ export default function HotelCard({ res, index, isFavorite, toggleFavorite, form
         })()}
       </div>
 
-      {/* Render Modals */}
-      {showReviews && <ReviewsModal hotel={res} onClose={() => setShowReviews(false)} />}
-      {showBooking && <BookingModal hotel={res} formatPrice={formatPrice} onClose={() => setShowBooking(false)} />}
-      {showItinerary && <ItineraryModal hotel={res} onClose={() => setShowItinerary(false)} />}
+      {/* Render Modals (lazy-loaded) */}
+      <Suspense fallback={null}>
+        {showReviews && <ReviewsModal hotel={res} onClose={() => setShowReviews(false)} />}
+        {showBooking && <BookingModal hotel={res} formatPrice={formatPrice} onClose={() => setShowBooking(false)} />}
+        {showItinerary && <ItineraryModal hotel={res} onClose={() => setShowItinerary(false)} />}
+      </Suspense>
     </div>
   );
 }

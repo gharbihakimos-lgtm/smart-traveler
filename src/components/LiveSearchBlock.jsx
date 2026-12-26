@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, Sparkles, Search, SlidersHorizontal, Globe } from 'lucide-react';
+import { ExternalLink, Search, Globe } from 'lucide-react';
 import { getAllSearchLinks } from '../utils/liveSearch';
 
 export default function LiveSearchBlock({ userData }) {

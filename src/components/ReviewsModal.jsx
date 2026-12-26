@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Star, ThumbsUp, MessageSquarePlus, UserCheck } from 'lucide-react';
+import { X, MessageSquarePlus, UserCheck } from 'lucide-react';
 
 export default function ReviewsModal({ hotel, onClose }) {
   const [reviewsList, setReviewsList] = useState(hotel.reviews || []);

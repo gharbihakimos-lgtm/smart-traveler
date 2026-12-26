@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, SlidersHorizontal, Star, DollarSign, Check } from 'lucide-react';
+import { Search, SlidersHorizontal, Star, Check } from 'lucide-react';
 
 export default function FilterBar({ filters, setFilters, maxPriceLimit = 300 }) {
   const handleMinRatingChange = (score) => {

@@ -1,11 +1,10 @@
 import React from 'react';
-import { 
-  Compass, ArrowRight, MessageSquare, Sparkles, Globe, 
-  ShieldCheck, Zap, SlidersHorizontal, Star, MapPin, Heart,
-  Flame, CheckCircle2
+import {
+  ArrowRight, MessageSquare, Sparkles, Globe,
+  ShieldCheck, SlidersHorizontal, Flame
 } from 'lucide-react';
 
-export const Intro = ({ setStep, setData }) => {
+export const Intro = ({ setStep, setData, recentSearches = [] }) => {
   const quickDestinations = [
     {
       name: 'Santorin',
@@ -208,6 +207,31 @@ export const Intro = ({ setStep, setData }) => {
           </div>
         </div>
       </div>
+
+      {/* 🕒 RECHERCHES RÉCENTES */}
+      {recentSearches.length > 0 && (
+        <div className="fade-in" style={{ marginTop: '2rem', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '20px', padding: '1.25rem 1.5rem' }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.75rem' }}>
+            Recherches récentes
+          </div>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {recentSearches.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                className="btn-secondary"
+                style={{ fontSize: '0.88rem', padding: '0.45rem 0.9rem', borderRadius: '999px' }}
+                onClick={() => {
+                  if (setData && item.data) setData(item.data);
+                  setStep(1);
+                }}
+              >
+                {item.label} · {item.budget}€
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 🚀 3 PILLIERS DE VALEUR */}
       <div style={{

@@ -1,4 +1,4 @@
-export function calculateEcoScore(distanceKm, transport = 'auto') {
+export function calculateEcoScore(distanceKm) {
   const dist = distanceKm || 500;
   
   // Transport estimation if not explicit

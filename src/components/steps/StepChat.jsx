@@ -17,53 +17,76 @@ export const StepChat = ({ setStep, setData }) => {
   const sendMessage = async () => {
     if (!userInput.trim() || isThinking) return;
     
-    const newMessages = [...chatMessages, { role: 'user', content: userInput }];
+    const currentInput = userInput;
+    const newMessages = [...chatMessages, { role: 'user', content: currentInput }];
     setChatMessages(newMessages);
     setUserInput('');
     setIsThinking(true);
 
-    try {
-      await new Promise(resolve => setTimeout(resolve, 800)); // Simulate thinking
-      
-      const userHistory = newMessages.filter(m => m.role === 'user');
-      const { extractedData, hasEnoughInfo } = analyzeTravelRequest(userInput, userHistory);
-      
-      if (hasEnoughInfo || userHistory.length >= 3) {
-        // We have enough data OR user has chatted 3 times, let's move on
-        setChatMessages(prev => [...prev, { role: 'assistant', content: "Parfait, j'ai tout compris ! 🚀 Je prépare votre recherche..." }]);
-        setTimeout(() => {
-          setData(prev => {
-            const newData = { ...prev, ...extractedData };
-            // Ensure priorities object exists
-            if (!newData.priorities) newData.priorities = {};
-            if (extractedData.priorities) {
-              newData.priorities = { ...prev.priorities, ...extractedData.priorities };
-            }
-            return newData;
-          });
-          setStep(2);
-        }, 1200);
-      } else {
-        // Missing info, ask generic follow up based on what's missing
-        let q = "Super projet ! ";
-        if (!extractedData.budget) q += "Quel serait votre budget approximatif ? ";
-        else if (!extractedData.adults) q += "Combien de personnes partent ? ";
-        else q += "Qu'est-ce qui est le plus important pour vous (plage, calme, piscine...) ? ";
-        
-        // Save partial data silently
+    const finalizeWithData = (extractedData) => {
+      setChatMessages(prev => [...prev, { role: 'assistant', content: "Parfait, j'ai tout compris ! 🚀 Je prépare votre recherche..." }]);
+      setTimeout(() => {
         setData(prev => {
           const newData = { ...prev, ...extractedData };
+          if (!newData.priorities) newData.priorities = {};
           if (extractedData.priorities) {
             newData.priorities = { ...prev.priorities, ...extractedData.priorities };
           }
           return newData;
         });
+        setStep(2);
+      }, 1200);
+    };
 
-        setChatMessages(prev => [...prev, { role: 'assistant', content: q }]);
+    try {
+      const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+      const response = await fetch(`${apiBase}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: newMessages })
+      });
+
+      if (response.ok) {
+        const payload = await response.json();
+        if (payload?.ready && payload.data) {
+          finalizeWithData(payload.data);
+          return;
+        }
+        if (payload?.question) {
+          setChatMessages(prev => [...prev, { role: 'assistant', content: payload.question }]);
+          return;
+        }
       }
-    } catch (err) {
-      console.error(err);
-      setChatMessages(prev => [...prev, { role: 'assistant', content: "Oups, je réfléchis trop fort. On passe au manuel ?" }]);
+      throw new Error('Backend chat unavailable');
+    } catch {
+      // Fallback local NLP lorsque le backend Express/Gemini n'est pas joignable
+      try {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const userHistory = newMessages.filter(m => m.role === 'user');
+        const { extractedData, hasEnoughInfo } = analyzeTravelRequest(currentInput, userHistory);
+
+        if (hasEnoughInfo || userHistory.length >= 3) {
+          finalizeWithData(extractedData);
+        } else {
+          let q = "Super projet ! ";
+          if (!extractedData.budget) q += "Quel serait votre budget approximatif ? ";
+          else if (!extractedData.adults) q += "Combien de personnes partent ? ";
+          else q += "Qu'est-ce qui est le plus important pour vous (plage, calme, piscine...) ? ";
+
+          setData(prev => {
+            const newData = { ...prev, ...extractedData };
+            if (extractedData.priorities) {
+              newData.priorities = { ...prev.priorities, ...extractedData.priorities };
+            }
+            return newData;
+          });
+
+          setChatMessages(prev => [...prev, { role: 'assistant', content: q }]);
+        }
+      } catch (fallbackErr) {
+        console.error(fallbackErr);
+        setChatMessages(prev => [...prev, { role: 'assistant', content: "Oups, je réfléchis trop fort. On passe au manuel ?" }]);
+      }
     } finally {
       setIsThinking(false);
     }

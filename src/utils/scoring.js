@@ -18,12 +18,7 @@ export const calculateScores = (userData, hotelsData) => {
   const diffTime = Math.abs(end - start);
   const nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
   
-  // Base transport cost estimation
-  let transportCostPerPerson = 50;
-  if (userData.departure === 'Paris') transportCostPerPerson = 80;
-  if (userData.departure === 'Rennes' || userData.departure === 'Nantes') transportCostPerPerson = 60;
-  
-  const totalTransport = transportCostPerPerson * (userData.adults + (userData.children * 0.5));
+  // Budget tolerance
   const budgetMax = userData.budgetFlexible ? userData.budget * 1.1 : userData.budget;
 
   const scoredHotels = hotelsData.map(hotel => {

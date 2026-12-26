@@ -17,14 +17,6 @@ function formatDate(dateStr) {
 }
 
 /**
- * Formate une date en "DD/MM/YYYY" pour certaines platforms
- */
-function formatDateEU(dateStr) {
-  const [y, m, d] = formatDate(dateStr).split('-');
-  return `${d}/${m}/${y}`;
-}
-
-/**
  * Décompresse la destination pour les URLs
  */
 function encodeDest(dest) {
@@ -84,7 +76,7 @@ export function getAirbnbUrl({ destination, dateStart, dateEnd, adults = 2, chil
 }
 
 // ── KAYAK ──
-export function getKayakUrl({ destination, dateStart, dateEnd, adults = 2, children = 0, budget }) {
+export function getKayakUrl({ destination, dateStart, dateEnd, adults = 2, children = 0 }) {
   const cin = formatDate(dateStart).replace(/-/g, '');
   const cout = formatDate(dateEnd).replace(/-/g, '');
   const dest = (destination || 'france').toLowerCase().replace(/\s+/g, '-').replace(/[àâ]/g, 'a').replace(/[éèê]/g, 'e').replace(/[îï]/g, 'i').replace(/[ôö]/g, 'o').replace(/[ùûü]/g, 'u');

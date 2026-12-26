@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Calendar, Clock, MapPin, Sparkles, Download, CheckCircle2 } from 'lucide-react';
+import { X, Clock, Sparkles, Download } from 'lucide-react';
 import { generateItinerary } from '../utils/itinerary';
 
 export default function ItineraryModal({ hotel, onClose }) {

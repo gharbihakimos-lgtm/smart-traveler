@@ -6,15 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && echo \"self.addEventListener('sync', ()=>{}); self.addEventListener('periodicsync', ()=>{}); self.addEventListener('push', ()=>{}); self.addEventListener('notificationclick', ()=>{});\" >> dist/sw.js",
+    "build:android": "npm run build && cap sync android",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capgo/capacitor-social-login": "^9.0.3",
     "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "firebase": "^12.17.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.30.0",
     "react": "^19.2.8",
@@ -24,6 +28,7 @@
     "vite-plugin-pwa": "^1.3.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
