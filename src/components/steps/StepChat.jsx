@@ -97,9 +97,9 @@ export const StepChat = ({ setStep, setData }) => {
   };
 
   return (
-    <div className="fade-in" style={{maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', height: '60vh', maxHeight: '600px'}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '1rem'}}>
-        <div style={{background: 'var(--primary)', color: 'white', padding: '0.75rem', borderRadius: '50%'}}>
+    <div className="fade-in" style={{maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', minHeight: '420px', maxHeight: '72vh'}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', flexShrink: 0}}>
+        <div style={{background: 'var(--primary)', color: 'white', padding: '0.75rem', borderRadius: '50%', flexShrink: 0}}>
           <Bot size={24} />
         </div>
         <div>
@@ -108,7 +108,7 @@ export const StepChat = ({ setStep, setData }) => {
         </div>
       </div>
 
-      <div style={{flex: 1, overflowY: 'auto', padding: '1rem 0', display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+      <div style={{flex: 1, minHeight: '180px', overflowY: 'auto', padding: '0.5rem 0 1rem 0', display: 'flex', flexDirection: 'column', gap: '1rem'}}>
         {chatMessages.map((msg, i) => (
           <div key={i} className="fade-in" style={{
             alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
@@ -132,8 +132,8 @@ export const StepChat = ({ setStep, setData }) => {
         <div ref={chatEndRef} />
       </div>
 
-      <div style={{marginTop: '1rem'}}>
-        <div style={{display: 'flex', gap: '0.5rem'}}>
+      <div style={{marginTop: '0.75rem', flexShrink: 0}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
           <input 
             type="text" 
             className="form-input"
@@ -142,14 +142,21 @@ export const StepChat = ({ setStep, setData }) => {
             onChange={e => setUserInput(e.target.value)}
             onKeyDown={handleKeyPress}
             disabled={isThinking}
-            style={{flex: 1, marginBottom: 0}}
+            style={{flex: 1, minWidth: 0, marginBottom: 0}}
           />
-          <button className="btn" onClick={sendMessage} disabled={!userInput.trim() || isThinking} style={{padding: '0.75rem 1rem', display: 'flex', alignItems: 'center'}}>
+          <button
+            type="button"
+            className="btn"
+            onClick={sendMessage}
+            disabled={!userInput.trim() || isThinking}
+            style={{width: 'auto', flexShrink: 0, marginBottom: 0, padding: '0.9rem 1.1rem', display: 'flex', alignItems: 'center', justifyContent: 'center'}}
+            aria-label="Envoyer le message"
+          >
             <Send size={18}/>
           </button>
         </div>
-        <div style={{textAlign: 'center', marginTop: '1.5rem'}}>
-          <button className="btn-secondary" onClick={() => setStep(1)} style={{fontSize: '0.9rem'}}>
+        <div style={{textAlign: 'center', marginTop: '1rem'}}>
+          <button type="button" className="btn-secondary" onClick={() => setStep(1)} style={{fontSize: '0.9rem'}}>
             Passer au formulaire classique →
           </button>
         </div>
