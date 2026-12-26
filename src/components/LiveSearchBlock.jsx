@@ -29,7 +29,7 @@ export default function LiveSearchBlock({ userData }) {
     dateEnd: userData.dateEnd,
     adults: userData.adults || 2,
     children: userData.children || 0,
-    budget: userData.budget || 1000,
+    budget: userData.budgetOpen ? undefined : (userData.budget || 1000),
     sameRoom: userData.sameRoom ?? true
   };
 

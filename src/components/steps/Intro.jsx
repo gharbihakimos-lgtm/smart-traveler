@@ -226,7 +226,7 @@ export const Intro = ({ setStep, setData, recentSearches = [] }) => {
                   setStep(1);
                 }}
               >
-                {item.label} · {item.budget}€
+                {item.label} · {item.data?.budgetOpen ? '+3000€ (ouvert)' : `${item.budget}€`}
               </button>
             ))}
           </div>

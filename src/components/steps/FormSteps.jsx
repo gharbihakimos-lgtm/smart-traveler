@@ -498,18 +498,34 @@ export const Step4 = ({ data, updateData }) => (
       {[500, 1000, 1500, 2000, 3000].map(val => (
         <div
           key={val}
-          className={`radio-card ${data.budget === val ? 'selected' : ''}`}
-          onClick={() => updateData('budget', val)}
+          className={`radio-card ${!data.budgetOpen && data.budget === val ? 'selected' : ''}`}
+          onClick={() => {
+            updateData('budget', val);
+            updateData('budgetOpen', false);
+          }}
         >
           {val} € max
         </div>
       ))}
+      <div
+        className={`radio-card ${data.budgetOpen ? 'selected' : ''}`}
+        onClick={() => {
+          updateData('budget', 3000);
+          updateData('budgetOpen', true);
+          updateData('budgetFlexible', false);
+        }}
+      >
+        +3000 €
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>Budget ouvert</div>
+      </div>
     </div>
 
-    <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2rem', background: 'var(--border)', padding: '1rem', borderRadius: '12px' }}>
-      <input type="checkbox" id="budgetFlex" checked={data.budgetFlexible} onChange={e => updateData('budgetFlexible', e.target.checked)} style={{ width: '20px', height: '20px' }} />
-      <label htmlFor="budgetFlex" style={{ fontWeight: 500, cursor: 'pointer' }}>Légèrement flexible (+10%) si le logement est vraiment exceptionnel</label>
-    </div>
+    {!data.budgetOpen && (
+      <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2rem', background: 'var(--border)', padding: '1rem', borderRadius: '12px' }}>
+        <input type="checkbox" id="budgetFlex" checked={data.budgetFlexible} onChange={e => updateData('budgetFlexible', e.target.checked)} style={{ width: '20px', height: '20px' }} />
+        <label htmlFor="budgetFlex" style={{ fontWeight: 500, cursor: 'pointer' }}>Légèrement flexible (+10%) si le logement est vraiment exceptionnel</label>
+      </div>
+    )}
   </div>
 );
 

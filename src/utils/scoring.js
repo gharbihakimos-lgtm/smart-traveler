@@ -67,17 +67,21 @@ export const calculateScores = (userData, hotelsData) => {
     const refinedTransport = (hotelDistance * 0.2) * rooms;
     const totalPrice = accommodationPrice + refinedTransport;
 
-    if (totalPrice > budgetMax) {
+    if (!userData.budgetOpen && totalPrice > budgetMax) {
       warnings.push(`Dépasse votre budget de ${Math.round(totalPrice - budgetMax)}€`);
     }
 
     // 4. Positive Score Calculation (max ~100)
     baseScore += hotel.rating * 3; // Up to 30
 
-    const budgetDiff = budgetMax - totalPrice;
     let budgetScore = 0;
-    if (budgetDiff >= 0) {
-      budgetScore = Math.min(20, (budgetDiff / budgetMax) * 40);
+    if (userData.budgetOpen) {
+      budgetScore = 15; // Budget ouvert : pas de pénalité ni plafond
+    } else {
+      const budgetDiff = budgetMax - totalPrice;
+      if (budgetDiff >= 0) {
+        budgetScore = Math.min(20, (budgetDiff / budgetMax) * 40);
+      }
     }
     baseScore += budgetScore; // Up to 20
 

@@ -1,3 +1,15 @@
+export const LANGUAGES = [
+  { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
+  { code: 'pt', label: 'Português', flag: '🇵🇹' },
+  { code: 'ar', label: 'العربية', flag: '🇸🇦' },
+  { code: 'nl', label: 'Nederlands', flag: '🇳🇱' },
+  { code: 'ja', label: '日本語', flag: '🇯🇵' }
+];
+
 export const translations = {
   fr: {
     appTitle: "SmartStay Premium",
@@ -110,9 +122,121 @@ export const translations = {
     shareError: "Cannot share on this device.",
     availabilities: "Check availability:",
     officialSite: "Official Site"
+  },
+  es: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "Encuentra tu alojamiento ideal",
+    loginBtn: "Iniciar sesión con Google",
+    logoutBtn: "Cerrar sesión",
+    chatPlaceholder: "Ej: Queremos ir a España con 2 niños...",
+    chatSend: "Enviar",
+    thinking: "✍️ Pensando...",
+    searchBtn: "Buscar mi estancia",
+    bookBtn: "Reservar",
+    newSearchBtn: "Nueva búsqueda",
+    shareBtn: "Compartir",
+    pdfBtn: "Guardar PDF",
+    availabilities: "Ver disponibilidad:",
+    officialSite: "Sitio oficial"
+  },
+  de: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "Finde deine ideale Unterkunft",
+    loginBtn: "Mit Google anmelden",
+    logoutBtn: "Abmelden",
+    chatPlaceholder: "Z.B.: Wir möchten nach Spanien...",
+    chatSend: "Senden",
+    thinking: "✍️ Nachdenken...",
+    searchBtn: "Meine Reise finden",
+    bookBtn: "Buchen",
+    newSearchBtn: "Neue Suche",
+    shareBtn: "Teilen",
+    pdfBtn: "PDF speichern",
+    availabilities: "Verfügbarkeit prüfen:",
+    officialSite: "Offizielle Seite"
+  },
+  it: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "Trova il tuo soggiorno ideale",
+    loginBtn: "Accedi con Google",
+    logoutBtn: "Disconnetti",
+    chatPlaceholder: "Es: Vogliamo andare in Spagna...",
+    chatSend: "Invia",
+    thinking: "✍️ Sto pensando...",
+    searchBtn: "Trova il mio soggiorno",
+    bookBtn: "Prenota",
+    newSearchBtn: "Nuova ricerca",
+    shareBtn: "Condividi",
+    pdfBtn: "Salva PDF",
+    availabilities: "Verifica disponibilità:",
+    officialSite: "Sito ufficiale"
+  },
+  pt: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "Encontre a sua estadia ideal",
+    loginBtn: "Entrar com Google",
+    logoutBtn: "Sair",
+    chatPlaceholder: "Ex: Queremos ir para Espanha...",
+    chatSend: "Enviar",
+    thinking: "✍️ Pensando...",
+    searchBtn: "Encontrar estadia",
+    bookBtn: "Reservar",
+    newSearchBtn: "Nova pesquisa",
+    shareBtn: "Partilhar",
+    pdfBtn: "Guardar PDF",
+    availabilities: "Ver disponibilidade:",
+    officialSite: "Site oficial"
+  },
+  ar: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "اعثر على إقامتك المثالية",
+    loginBtn: "تسجيل الدخول عبر Google",
+    logoutBtn: "تسجيل الخروج",
+    chatPlaceholder: "مثال: نريد السفر إلى إسبانيا...",
+    chatSend: "إرسال",
+    thinking: "✍️ جاري التفكير...",
+    searchBtn: "ابحث عن رحلتي",
+    bookBtn: "احجز",
+    newSearchBtn: "بحث جديد",
+    shareBtn: "مشاركة",
+    pdfBtn: "حفظ PDF",
+    availabilities: "التحقق من التوفر:",
+    officialSite: "الموقع الرسمي"
+  },
+  nl: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "Vind jouw ideale verblijf",
+    loginBtn: "Inloggen met Google",
+    logoutBtn: "Uitloggen",
+    chatPlaceholder: "Bijv.: We willen naar Spanje...",
+    chatSend: "Verzenden",
+    thinking: "✍️ Even nadenken...",
+    searchBtn: "Mijn verblijf vinden",
+    bookBtn: "Boeken",
+    newSearchBtn: "Nieuwe zoekopdracht",
+    shareBtn: "Delen",
+    pdfBtn: "PDF opslaan",
+    availabilities: "Bekijk beschikbaarheid:",
+    officialSite: "Officiële website"
+  },
+  ja: {
+    appTitle: "SmartStay Premium",
+    appSubtitle: "理想の宿泊先を見つけよう",
+    loginBtn: "Googleでログイン",
+    logoutBtn: "ログアウト",
+    chatPlaceholder: "例：家族でスペインに行きたい...",
+    chatSend: "送信",
+    thinking: "✍️ 考え中...",
+    searchBtn: "宿泊先を検索",
+    bookBtn: "予約する",
+    newSearchBtn: "新しい検索",
+    shareBtn: "共有",
+    pdfBtn: "PDFを保存",
+    availabilities: "空室状況を見る：",
+    officialSite: "公式サイト"
   }
 };
 
 export const t = (key, lang = 'fr') => {
-  return translations[lang][key] || key;
+  return translations[lang]?.[key] || translations.en?.[key] || translations.fr?.[key] || key;
 };

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import {
-  BellRing, ArrowRight, ArrowLeft, Globe, Euro, Compass,
-  Share2, Download, Sun, Moon, DollarSign, PoundSterling, HeartPulse
+  BellRing, ArrowRight, ArrowLeft, Globe, Compass,
+  Share2, Download, Sun, Moon, HeartPulse
 } from 'lucide-react';
 import { calculateScores } from './utils/scoring';
 import { signInWithGoogle, logOut } from './googleAuth';
@@ -9,7 +9,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import mockHotels from './data/hotels.json';
-import { t } from './i18n';
+import { t, LANGUAGES } from './i18n';
 import HotelCard from './components/HotelCard';
 import FilterBar from './components/FilterBar';
 import { Intro } from './components/steps/Intro';
@@ -32,6 +32,31 @@ L.Icon.Default.mergeOptions({
 
 const TOTAL_STEPS = 7;
 
+const CURRENCIES = [
+  { code: 'EUR', symbol: '€', label: 'EUR — Euro' },
+  { code: 'USD', symbol: '$', label: 'USD — Dollar US' },
+  { code: 'GBP', symbol: '£', label: 'GBP — Livre sterling' },
+  { code: 'CHF', symbol: 'CHF', label: 'CHF — Franc suisse' },
+  { code: 'CAD', symbol: 'CA$', label: 'CAD — Dollar canadien' },
+  { code: 'AUD', symbol: 'A$', label: 'AUD — Dollar australien' },
+  { code: 'JPY', symbol: '¥', label: 'JPY — Yen japonais' },
+  { code: 'CNY', symbol: '¥', label: 'CNY — Yuan chinois' },
+  { code: 'KRW', symbol: '₩', label: 'KRW — Won sud-coréen' },
+  { code: 'MAD', symbol: 'DH', label: 'MAD — Dirham marocain', fallbackRate: 10.8 },
+  { code: 'TND', symbol: 'DT', label: 'TND — Dinar tunisien', fallbackRate: 3.35 },
+  { code: 'AED', symbol: 'AED', label: 'AED — Dirham émirati', fallbackRate: 4.0 },
+  { code: 'TRY', symbol: '₺', label: 'TRY — Livre turque' },
+  { code: 'PLN', symbol: 'zł', label: 'PLN — Zloty polonais' },
+  { code: 'SEK', symbol: 'kr', label: 'SEK — Couronne suédoise' },
+  { code: 'NOK', symbol: 'kr', label: 'NOK — Couronne norvégienne' },
+  { code: 'DKK', symbol: 'kr', label: 'DKK — Couronne danoise' },
+  { code: 'BRL', symbol: 'R$', label: 'BRL — Réal brésilien' },
+  { code: 'MXN', symbol: 'MX$', label: 'MXN — Peso mexicain' },
+  { code: 'THB', symbol: '฿', label: 'THB — Baht thaïlandais' },
+  { code: 'INR', symbol: '₹', label: 'INR — Roupie indienne' },
+  { code: 'ZAR', symbol: 'R', label: 'ZAR — Rand sud-africain' }
+];
+
 function App() {
   const [user, setUser] = useState(() => {
     try {
@@ -53,7 +78,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [sortBy, setSortBy] = useState('score');
-  const [lang, setLang] = useState('fr');
+  const [lang, setLang] = useState(() => localStorage.getItem('smartstay-lang') || 'fr');
   const [darkMode, setDarkMode] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showNotificationSettings, setShowNotificationSettings] = useState(false);
@@ -132,21 +157,38 @@ function App() {
   }, [favorites]);
   const toggleFavorite = (id) => setFavorites(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
-  const [currency, setCurrency] = useState('EUR');
+  const [currency, setCurrency] = useState(() => localStorage.getItem('smartstay-currency') || 'EUR');
   const [exchangeRate, setExchangeRate] = useState(1);
   useEffect(() => {
+    localStorage.setItem('smartstay-currency', currency);
     if (currency === 'EUR') { setExchangeRate(1); return; }
+    const meta = CURRENCIES.find(c => c.code === currency);
+    if (meta?.fallbackRate) {
+      setExchangeRate(meta.fallbackRate);
+    }
     fetch(`https://api.frankfurter.app/latest?from=EUR&to=${currency}`)
       .then(res => res.json())
-      .then(d => setExchangeRate(d.rates[currency]))
-      .catch(() => setExchangeRate(1));
+      .then(d => {
+        if (d?.rates?.[currency]) setExchangeRate(d.rates[currency]);
+        else if (!meta?.fallbackRate) setExchangeRate(1);
+      })
+      .catch(() => {
+        if (!meta?.fallbackRate) setExchangeRate(1);
+      });
   }, [currency]);
-  
+
+  useEffect(() => {
+    localStorage.setItem('smartstay-lang', lang);
+  }, [lang]);
+
   const formatPrice = (priceInEur) => {
     const p = Math.round(priceInEur * exchangeRate);
-    if (currency === 'USD') return `$${p}`;
-    if (currency === 'GBP') return `£${p}`;
-    return `${p}€`;
+    const meta = CURRENCIES.find(c => c.code === currency);
+    if (!meta || currency === 'EUR') return `${p}€`;
+    if (['USD', 'GBP', 'CAD', 'AUD', 'JPY', 'CNY', 'KRW', 'BRL', 'MXN', 'INR', 'THB', 'TRY', 'ZAR'].includes(currency)) {
+      return `${meta.symbol}${p}`;
+    }
+    return `${p} ${meta.symbol}`;
   };
 
   const nextStep = () => {
@@ -390,12 +432,54 @@ function App() {
             <button aria-label="Rappels et notifications" title="Rappels et notifications" onClick={() => setShowNotificationSettings(true)} style={{background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '0.5rem', borderRadius: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center'}}>
               <BellRing size={19}/>
             </button>
-            <button onClick={() => setCurrency(c => c === 'EUR' ? 'USD' : c === 'USD' ? 'GBP' : 'EUR')} style={{background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '0.5rem 0.75rem', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-              {currency === 'EUR' ? <Euro size={18}/> : currency === 'USD' ? <DollarSign size={18}/> : <PoundSterling size={18}/>} {currency}
-            </button>
-            <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} style={{background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '0.5rem 0.75rem', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-              <Globe size={18} /> {lang.toUpperCase()}
-            </button>
+            <select
+              aria-label="Choisir la devise"
+              title="Choisir la devise"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: 'none',
+                color: 'white',
+                padding: '0.5rem 0.65rem',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                fontFamily: 'inherit',
+                fontSize: '0.9rem'
+              }}
+            >
+              {CURRENCIES.map(c => (
+                <option key={c.code} value={c.code} style={{ color: '#0f172a', background: '#ffffff' }}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <div style={{display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.2)', borderRadius: '12px', paddingLeft: '0.55rem'}}>
+              <Globe size={16} color="white" style={{ flexShrink: 0 }} />
+              <select
+                aria-label="Choisir la langue"
+                title="Choisir la langue"
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'white',
+                  padding: '0.5rem 0.55rem 0.5rem 0.3rem',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                  fontFamily: 'inherit',
+                  fontSize: '0.9rem'
+                }}
+              >
+                {LANGUAGES.map(l => (
+                  <option key={l.code} value={l.code} style={{ color: '#0f172a', background: '#ffffff' }}>
+                    {l.flag} {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <button onClick={() => setDarkMode(!darkMode)} style={{background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '0.5rem', borderRadius: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center'}}>
               {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
             </button>
